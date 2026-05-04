@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>User Profile | PDF Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#ff4058;--red2:#ff6b7d;--bg:#06060a;--panel:#1d1d2d;--border:rgba(255,255,255,.14);--border2:rgba(255,255,255,.25);--text:#f8f7ff;--muted:#bbb9d3;--green:#08d6a0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:"DM Sans",system-ui,sans-serif;background:#06060a;color:var(--text);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-3;background:radial-gradient(circle at 14% 12%,rgba(255,64,88,.25),transparent 32%),radial-gradient(circle at 85% 10%,rgba(139,92,246,.25),transparent 34%),radial-gradient(circle at 50% 105%,rgba(8,214,160,.16),transparent 38%),#06060a}
+body:after{content:"";position:fixed;inset:0;z-index:-2;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:54px 54px}
+#dots{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.dot{position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.42);box-shadow:0 0 15px rgba(255,255,255,.45);animation:rise linear infinite}@keyframes rise{0%{transform:translateY(110vh) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-10vh) translateX(var(--x));opacity:0}}
+nav{height:70px;position:sticky;top:0;z-index:30;background:rgba(6,6,10,.78);backdrop-filter:blur(22px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 1.4rem}.logo{display:flex;align-items:center;gap:.65rem;font:800 1.35rem Syne}.logo-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--red),var(--red2));display:grid;place-items:center;box-shadow:0 0 22px rgba(255,64,88,.35)}.logo span{color:var(--red)}
+.navlinks{display:flex;gap:1rem;align-items:center}.navlinks a{color:var(--muted);text-decoration:none;font-weight:800}.navlinks a:hover{color:#fff}
+.btn{border:0;border-radius:999px;padding:.85rem 1.1rem;font-weight:900;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}.btn:hover{transform:translateY(-2px)}.primary{background:linear-gradient(135deg,var(--red),#ff5368);color:#fff;box-shadow:0 0 24px rgba(255,64,88,.28)}.ghost{background:rgba(255,255,255,.06);border:1px solid var(--border2);color:#fff}
+main{max-width:1160px;margin:0 auto;padding:3rem 1.4rem}.hero{text-align:center;margin-bottom:2rem}.eyebrow{color:var(--red);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:900}.hero h1{font:800 clamp(2.8rem,6vw,5.2rem)/.92 Syne;letter-spacing:-.06em;margin:.75rem 0}.hero p{color:var(--muted);font-size:1.05rem;line-height:1.6}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:1.2rem;align-items:start}.card{background:linear-gradient(180deg,rgba(31,31,48,.88),rgba(18,18,28,.96));border:1px solid var(--border);border-radius:28px;padding:1.2rem;box-shadow:0 30px 90px rgba(0,0,0,.45),0 0 42px rgba(255,64,88,.08)}
+.profile-head{text-align:center}.avatar{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;margin:0 auto 1rem;background:linear-gradient(135deg,var(--red),var(--red2));font:800 3.2rem Syne;box-shadow:0 0 45px rgba(255,64,88,.25)}.name{font:800 1.8rem Syne}.email{color:var(--muted);margin-top:.3rem;word-break:break-all}.status{display:inline-flex;align-items:center;gap:.45rem;color:#bffbe9;background:rgba(8,214,160,.09);border:1px solid rgba(8,214,160,.32);border-radius:999px;padding:.45rem .75rem;margin-top:1rem;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1.1rem}.stat{border:1px solid var(--border);background:rgba(255,255,255,.045);border-radius:18px;padding:1rem}.stat b{display:block;font:800 1.7rem Syne}.stat span{color:var(--muted);font-size:.86rem}
+.field{margin:.85rem 0}.field label{display:block;font-size:.86rem;font-weight:900;color:var(--muted);margin-bottom:.4rem}.field input{width:100%;border:1px solid var(--border2);background:rgba(0,0,0,.28);border-radius:14px;color:#fff;padding:.9rem 1rem;font:inherit;outline:none}.field input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(255,64,88,.1)}
+.section-title{font:800 1.5rem Syne;margin-bottom:.55rem}.section-sub{color:var(--muted);line-height:1.55;margin-bottom:1rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.result{margin-top:1rem;border-radius:14px;padding:.75rem;display:none}.result.show{display:block}.result.error{background:rgba(255,64,88,.12);border:1px solid rgba(255,64,88,.35);color:#ffd4d9}.result.ok{background:rgba(8,214,160,.1);border:1px solid rgba(8,214,160,.35);color:#bffbe9}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;margin-top:1rem}.quick a{border:1px solid var(--border);background:rgba(255,255,255,.045);border-radius:18px;padding:1rem;text-decoration:none;color:#fff;font-weight:900}.quick a span{display:block;color:var(--muted);font-weight:500;font-size:.86rem;margin-top:.25rem}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.navlinks a:not(:last-child){display:none}}
+</style>
+</head>
+<body>
+<div id="dots"></div>
+<nav>
+  <div class="logo"><div class="logo-icon">📄</div>PDF <span>Flow</span></div>
+  <div class="navlinks">
+    <a href="/">All Tools</a>
+    <a href="/#runner">Runner</a>
+    <a href="/#contact">Contact</a>
+    <button class="btn ghost" id="logoutTop">Logout</button>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">User Profile</div>
+    <h1>Your PDF Flow Account</h1>
+    <p>Manage login details, profile information, and account security.</p>
+  </section>
+
+  <section class="grid">
+    <aside class="card profile-head">
+      <div class="avatar" id="avatar">U</div>
+      <div class="name" id="profileName">Loading...</div>
+      <div class="email" id="profileEmail">Loading...</div>
+      <div class="status">● Logged in</div>
+
+      <div class="stats">
+        <div class="stat"><b id="toolsCount">32</b><span>Tools</span></div>
+        <div class="stat"><b>Live</b><span>Session</span></div>
+        <div class="stat"><b>2026</b><span>PDF Flow</span></div>
+      </div>
+
+      <div class="quick">
+        <a href="/">🧰 Open tools <span>Go back to all PDF tools</span></a>
+        <a href="/sign-pdf">✍️ Sign PDF <span>Open visual signer</span></a>
+        <a href="/edit-pdf">✏️ Edit PDF <span>Open visual editor</span></a>
+        <a href="/watermark-pdf">💧 Watermark <span>Open watermark editor</span></a>
+      </div>
+    </aside>
+
+    <div class="card">
+      <h2 class="section-title">Profile Details</h2>
+      <p class="section-sub">Update your display name and email address.</p>
+
+      <form id="profileForm">
+        <div class="two">
+          <div class="field"><label>Name</label><input id="name" type="text" required></div>
+          <div class="field"><label>Email</label><input id="email" type="email" required></div>
+        </div>
+        <button class="btn primary" type="submit">Save profile</button>
+      </form>
+
+      <div class="result" id="profileResult"></div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:1.4rem 0">
+
+      <h2 class="section-title">Change Password</h2>
+      <p class="section-sub">Use at least 6 characters for your new password.</p>
+
+      <form id="passwordForm">
+        <div class="field"><label>Current password</label><input id="currentPassword" type="password" required></div>
+        <div class="two">
+          <div class="field"><label>New password</label><input id="newPassword" type="password" required></div>
+          <div class="field"><label>Repeat new password</label><input id="repeatPassword" type="password" required></div>
+        </div>
+        <button class="btn primary" type="submit">Change password</button>
+      </form>
+
+      <div class="result" id="passwordResult"></div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:1.4rem 0">
+
+      <h2 class="section-title">Logout</h2>
+      <p class="section-sub">End your current PDF Flow session on this browser.</p>
+      <button class="btn ghost" id="logoutBtn">Logout now</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+for(let i=0;i<55;i++){const d=document.createElement('span');d.className='dot';d.style.left=Math.random()*100+'%';d.style.setProperty('--x',(Math.random()*160-80)+'px');d.style.animationDuration=(7+Math.random()*12)+'s';d.style.animationDelay=(-Math.random()*12)+'s';$('dots').appendChild(d)}
+
+let currentUser=null;
+function show(id,msg,type){const r=$(id);r.textContent=msg;r.className='result show '+type;}
+async function loadProfile(){
+  const res=await fetch('/api/auth/profile');
+  if(res.status===401){location.href='/login';return;}
+  const data=await res.json();
+  currentUser=data.user;
+  $('profileName').textContent=currentUser.name;
+  $('profileEmail').textContent=currentUser.email;
+  $('name').value=currentUser.name;
+  $('email').value=currentUser.email;
+  $('avatar').textContent=(currentUser.name||currentUser.email||'U')[0].toUpperCase();
+  if(data.stats && data.stats.tools_available) $('toolsCount').textContent=data.stats.tools_available;
+}
+async function postJSON(url,payload){
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await res.json().catch(()=>({detail:'Invalid server response'}));
+  if(!res.ok||data.ok===false) throw new Error(data.detail||'Request failed');
+  return data;
+}
+$('profileForm').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const data=await postJSON('/api/auth/profile/update',{name:$('name').value,email:$('email').value});
+    currentUser=data.user;
+    $('profileName').textContent=currentUser.name;
+    $('profileEmail').textContent=currentUser.email;
+    $('avatar').textContent=(currentUser.name||currentUser.email||'U')[0].toUpperCase();
+    localStorage.setItem('pdfFlowLastUser', currentUser.email);
+    localStorage.setItem('pdfFlowLastName', currentUser.name);
+    show('profileResult','Profile updated successfully.','ok');
+  }catch(err){show('profileResult',err.message,'error')}
+};
+$('passwordForm').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    if($('newPassword').value!==$('repeatPassword').value) throw new Error('New passwords do not match.');
+    await postJSON('/api/auth/password/change',{current_password:$('currentPassword').value,new_password:$('newPassword').value});
+    $('passwordForm').reset();
+    show('passwordResult','Password changed successfully.','ok');
+  }catch(err){show('passwordResult',err.message,'error')}
+};
+async function logout(){
+  await fetch('/api/auth/logout',{method:'POST'});
+  location.href='/login';
+}
+$('logoutBtn').onclick=logout;
+$('logoutTop').onclick=logout;
+loadProfile();
+</script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Edit PDF | PDF Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--red:#ff4058;--red2:#ff6b7d;--bg:#06060a;--panel:#1b1b2a;--panel2:#242436;--border:rgba(255,255,255,.13);--border2:rgba(255,255,255,.24);--text:#f8f7ff;--muted:#bbb9d3;--green:#08d6a0;--shadow:0 28px 80px rgba(0,0,0,.45)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-3;background:radial-gradient(circle at 10% 10%,rgba(255,64,88,.25),transparent 32%),radial-gradient(circle at 90% 12%,rgba(139,92,246,.25),transparent 35%),radial-gradient(circle at 55% 94%,rgba(8,214,160,.15),transparent 38%),#06060a}
+body:after{content:"";position:fixed;inset:0;z-index:-2;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:54px 54px;pointer-events:none}
+#dots{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.dot{position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.42);box-shadow:0 0 15px rgba(255,255,255,.45);animation:rise linear infinite}@keyframes rise{0%{transform:translateY(110vh) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-10vh) translateX(var(--x));opacity:0}}
+.topbar{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 1.1rem;background:rgba(6,6,10,.82);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:fixed;left:0;right:0;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:.65rem;font:800 1.3rem Syne}.logo-icon{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--red),var(--red2));display:grid;place-items:center;box-shadow:0 0 20px rgba(255,64,88,.35)}.logo span{color:var(--red)}
+.top-actions{display:flex;align-items:center;gap:.7rem}.status{color:var(--muted);font-weight:800}.btn{border:0;border-radius:999px;padding:.8rem 1.05rem;font-weight:900;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}.btn:hover{transform:translateY(-2px)}.primary{background:linear-gradient(135deg,var(--red),#ff5368);color:#fff;box-shadow:0 0 24px rgba(255,64,88,.28)}.ghost{background:rgba(255,255,255,.06);border:1px solid var(--border2);color:#fff}
+.app{height:calc(100vh - 66px);margin-top:66px;display:grid;grid-template-columns:66px minmax(0,1fr) 340px}
+.leftbar{border-right:1px solid var(--border);background:rgba(18,18,30,.75);display:flex;flex-direction:column;align-items:center;gap:.75rem;padding-top:.85rem}.toolbtn{width:48px;height:48px;border-radius:14px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:#fff;font-size:1.3rem;cursor:pointer;transition:.2s}.toolbtn.active,.toolbtn:hover{border-color:var(--red);background:rgba(255,64,88,.15)}
+.stage{overflow:auto;padding:1.2rem 1.4rem 3rem}.upload{border:2px dashed rgba(255,64,88,.75);background:rgba(255,255,255,.035);border-radius:24px;min-height:170px;display:grid;place-items:center;text-align:center;margin:0 auto 1.2rem;max-width:900px;cursor:pointer;transition:.2s}.upload:hover{box-shadow:0 0 35px rgba(255,64,88,.15)}.upload input{display:none}.folder{font-size:3.4rem;filter:drop-shadow(0 8px 22px rgba(255,255,255,.16))}.upload h3{margin:.45rem 0}.upload p{color:var(--muted)}
+.page{position:relative;margin:0 auto 1.4rem;background:#fff;border-radius:10px;box-shadow:0 20px 55px rgba(0,0,0,.42);overflow:hidden;width:max-content}.page-label{position:absolute;left:10px;top:8px;background:rgba(10,10,15,.72);color:#fff;border-radius:999px;padding:.25rem .55rem;font-size:.75rem;font-weight:900;z-index:5}.pdf-canvas{display:block}.overlay{position:absolute;inset:0;z-index:4}.placed{position:absolute;border:1px dashed var(--red);background:rgba(255,255,255,.5);padding:1px 3px;min-width:14px;min-height:10px;cursor:move;white-space:pre;user-select:none}.placed.selected{outline:2px solid var(--red);background:rgba(255,64,88,.1)}
+.panel{border-left:1px solid var(--border);background:rgba(25,25,38,.88);padding:1.1rem;overflow:auto}.panel h1{font:800 1.6rem Syne;margin-bottom:.45rem}.panel p{color:var(--muted);line-height:1.45;margin-bottom:1rem}.card{border:1px solid var(--border);border-radius:18px;background:rgba(255,255,255,.045);padding:.9rem;margin-bottom:.9rem}.field{margin-bottom:.85rem}.field label{display:block;font-size:.84rem;font-weight:900;color:var(--muted);margin-bottom:.38rem}.field input,.field select{width:100%;border:1px solid var(--border2);border-radius:12px;background:rgba(0,0,0,.25);color:#fff;padding:.78rem .85rem;font:inherit}.field select option{background:#1b1b2a;color:#fff}.row{display:flex;gap:.55rem}.row .btn{flex:1}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.38);cursor:pointer}.swatch.active{outline:2px solid var(--red);outline-offset:2px}.elements{display:grid;gap:.5rem}.element{border:1px solid var(--border2);background:rgba(255,255,255,.04);color:#fff;border-radius:12px;padding:.65rem;text-align:left;cursor:pointer}.element.active{border-color:var(--red);background:rgba(255,64,88,.13)}.result{border:1px solid var(--border);background:rgba(0,0,0,.24);border-radius:16px;padding:.85rem;color:var(--muted);line-height:1.45;white-space:pre-wrap}.result.success{border-color:rgba(8,214,160,.38);background:rgba(8,214,160,.06)}.result.error{border-color:rgba(255,64,88,.42);background:rgba(255,64,88,.08);color:#ffd4d9}
+.tip{font-size:.86rem;color:var(--muted);line-height:1.5}
+@media(max-width:980px){body{overflow:auto}.app{height:auto;grid-template-columns:1fr}.leftbar{display:none}.panel{border-left:0}.stage{overflow:visible}.topbar{position:sticky}.app{margin-top:0}}
+</style>
+</head>
+<body>
+<div id="dots"></div>
+<header class="topbar">
+  <div class="logo"><div class="logo-icon">📄</div>PDF <span>Flow</span></div>
+  <div class="top-actions">
+    <div class="status" id="status">No PDF loaded</div>
+    <a class="btn ghost" href="/">← All Tools</a>
+    <button class="btn primary" id="saveBtn">Save changes</button>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="leftbar">
+    <button class="toolbtn active" id="textTool" title="Add text">T</button>
+    <button class="toolbtn" id="moveTool" title="Move text">✋</button>
+    <button class="toolbtn" id="deleteTool" title="Delete selected">⌫</button>
+  </aside>
+
+  <section class="stage" id="stage">
+    <label class="upload" id="uploadBox">
+      <input type="file" id="fileInput" accept="application/pdf,.pdf">
+      <div>
+        <div class="folder">🗂️</div>
+        <h3>Upload PDF to edit</h3>
+        <p>Then choose text, color, font, and click anywhere on the page to place it.</p>
+      </div>
+    </label>
+    <div id="pages"></div>
+  </section>
+
+  <aside class="panel">
+    <h1>Edit PDF</h1>
+    <p>Use the older visual editor: click exactly where you want to add text, drag placed text to move it, then save.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Text to add</label>
+        <input id="textValue" value="Your text">
+      </div>
+      <div class="field">
+        <label>Font size</label>
+        <input id="fontSize" type="number" min="6" max="96" value="18">
+      </div>
+      <div class="field">
+        <label>Font family</label>
+        <select id="fontFamily">
+          <option value="helv" data-css="Arial, Helvetica, sans-serif">Helvetica</option>
+          <option value="hebo" data-css="Arial, Helvetica, sans-serif">Helvetica Bold</option>
+          <option value="heit" data-css="Arial, Helvetica, sans-serif">Helvetica Italic</option>
+          <option value="cour" data-css="'Courier New', monospace">Courier</option>
+          <option value="cobo" data-css="'Courier New', monospace">Courier Bold</option>
+          <option value="tiro" data-css="'Times New Roman', serif">Times Roman</option>
+          <option value="tibo" data-css="'Times New Roman', serif">Times Bold</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Text color</label>
+        <input id="textColor" type="color" value="#111111">
+        <div class="swatches" id="swatches">
+          <button class="swatch active" type="button" data-color="#111111" style="background:#111111"></button>
+          <button class="swatch" type="button" data-color="#e5322d" style="background:#e5322d"></button>
+          <button class="swatch" type="button" data-color="#0A84FF" style="background:#0A84FF"></button>
+          <button class="swatch" type="button" data-color="#0f9d58" style="background:#0f9d58"></button>
+          <button class="swatch" type="button" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+          <button class="swatch" type="button" data-color="#f59e0b" style="background:#f59e0b"></button>
+          <button class="swatch" type="button" data-color="#ffffff" style="background:#ffffff"></button>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="addModeBtn">Add Text</button>
+        <button class="btn primary" id="moveModeBtn">Move</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:.65rem">Elements</h3>
+      <div class="elements" id="elements"><div class="tip">No text placed yet.</div></div>
+      <button class="btn ghost" id="removeAllBtn" style="width:100%;margin-top:.75rem">Remove all</button>
+    </div>
+
+    <div class="result" id="result">Tip: select Add Text, then click the PDF where the text should appear. Double-click placed text to edit it.</div>
+  </aside>
+</main>
+
+<script>
+if(window.pdfjsLib){
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+const API_BASE = location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+const $ = id => document.getElementById(id);
+let currentFile = null;
+let pdfDoc = null;
+let scale = 1.35;
+let annotations = [];
+let selectedId = null;
+let mode = "add";
+let drag = null;
+let pageMeta = {};
+
+for(let i=0;i<45;i++){
+  const d=document.createElement("span");
+  d.className="dot";
+  d.style.left=Math.random()*100+"%";
+  d.style.setProperty("--x",(Math.random()*160-80)+"px");
+  d.style.animationDuration=(7+Math.random()*12)+"s";
+  d.style.animationDelay=(-Math.random()*12)+"s";
+  $("dots").appendChild(d);
+}
+
+function setResult(msg,type=""){ $("result").className="result "+type; $("result").innerHTML=msg; }
+function fontCss(){
+  const select=$("fontFamily");
+  const option=select.options[select.selectedIndex];
+  return option ? option.dataset.css : "Arial, Helvetica, sans-serif";
+}
+function activeColor(color){
+  document.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("active", b.dataset.color.toLowerCase() === String(color).toLowerCase()));
+}
+function selectMode(next){
+  mode=next;
+  $("textTool").classList.toggle("active",mode==="add");
+  $("moveTool").classList.toggle("active",mode==="move");
+  $("addModeBtn").classList.toggle("primary",mode==="add");
+  $("moveModeBtn").classList.toggle("primary",mode==="move");
+}
+$("textTool").onclick=() => selectMode("add");
+$("moveTool").onclick=() => selectMode("move");
+$("addModeBtn").onclick=() => selectMode("add");
+$("moveModeBtn").onclick=() => selectMode("move");
+$("deleteTool").onclick=deleteSelected;
+$("removeAllBtn").onclick=()=>{annotations=[];selectedId=null;renderAnnotations();renderElements();};
+
+document.querySelectorAll(".swatch").forEach(btn=>{
+  btn.onclick=()=>{
+    $("textColor").value=btn.dataset.color;
+    $("textColor").dispatchEvent(new Event("input"));
+    activeColor(btn.dataset.color);
+  };
+});
+
+["textValue","fontSize","fontFamily","textColor"].forEach(id=>{
+  $(id).addEventListener("input",()=>{
+    if(!selectedId) return;
+    const ann=annotations.find(a=>a.id===selectedId);
+    if(!ann) return;
+    ann.text=$("textValue").value;
+    ann.fontSize=Number($("fontSize").value||18);
+    ann.color=$("textColor").value;
+    ann.fontFamily=$("fontFamily").value;
+    ann.fontCss=fontCss();
+    activeColor(ann.color);
+    renderAnnotations();
+    renderElements();
+  });
+});
+
+$("fileInput").addEventListener("change", async e=>{
+  const file=e.target.files[0];
+  if(file) await loadPdf(file);
+});
+$("uploadBox").addEventListener("dragover", e=>{e.preventDefault(); $("uploadBox").style.borderColor="var(--red)";});
+$("uploadBox").addEventListener("dragleave", ()=>{$("uploadBox").style.borderColor="rgba(255,64,88,.75)";});
+$("uploadBox").addEventListener("drop", async e=>{
+  e.preventDefault();
+  $("uploadBox").style.borderColor="rgba(255,64,88,.75)";
+  const file=e.dataTransfer.files[0];
+  if(file) await loadPdf(file);
+});
+
+async function loadPdf(file){
+  if(!window.pdfjsLib){
+    setResult("PDF.js did not load. Check internet connection for CDN or open with backend at http://127.0.0.1:8000/edit-pdf","error");
+    return;
+  }
+  currentFile=file;
+  annotations=[];
+  selectedId=null;
+  $("pages").innerHTML="";
+  $("status").textContent="Loading PDF...";
+  const buffer=await file.arrayBuffer();
+  pdfDoc=await pdfjsLib.getDocument({data:buffer}).promise;
+  $("status").textContent=pdfDoc.numPages+" page(s) loaded";
+  $("uploadBox").style.display="none";
+
+  for(let pageNo=1; pageNo<=pdfDoc.numPages; pageNo++){
+    const page=await pdfDoc.getPage(pageNo);
+    const viewport=page.getViewport({scale});
+    pageMeta[pageNo]={width:viewport.width/scale,height:viewport.height/scale,scale};
+    const wrap=document.createElement("div");
+    wrap.className="page";
+    wrap.dataset.page=pageNo;
+    wrap.style.width=viewport.width+"px";
+    wrap.style.height=viewport.height+"px";
+    wrap.innerHTML=`<div class="page-label">Page ${pageNo}</div><canvas class="pdf-canvas"></canvas><div class="overlay"></div>`;
+    $("pages").appendChild(wrap);
+    const canvas=wrap.querySelector("canvas");
+    canvas.width=viewport.width;
+    canvas.height=viewport.height;
+    await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+    const overlay=wrap.querySelector(".overlay");
+    overlay.addEventListener("click", e=>overlayClick(e,pageNo,overlay));
+  }
+  renderElements();
+  setResult("PDF loaded. Select Add Text and click anywhere on the PDF.");
+}
+
+function overlayClick(e,pageNo,overlay){
+  if(mode!=="add" || e.target.classList.contains("placed")) return;
+  const rect=overlay.getBoundingClientRect();
+  const xView=e.clientX-rect.left;
+  const yView=e.clientY-rect.top;
+  const ann={
+    id:crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()),
+    page:pageNo,
+    x:xView/scale,
+    y:yView/scale,
+    text:$("textValue").value||"Text",
+    fontSize:Number($("fontSize").value||18),
+    color:$("textColor").value||"#111111",
+    fontFamily:$("fontFamily").value||"helv",
+    fontCss:fontCss()
+  };
+  annotations.push(ann);
+  selectedId=ann.id;
+  renderAnnotations();
+  renderElements();
+}
+
+function renderAnnotations(){
+  document.querySelectorAll(".overlay").forEach(o=>o.innerHTML="");
+  annotations.forEach(ann=>{
+    const page=document.querySelector(`.page[data-page="${ann.page}"]`);
+    if(!page) return;
+    const overlay=page.querySelector(".overlay");
+    const el=document.createElement("div");
+    el.className="placed"+(ann.id===selectedId?" selected":"");
+    el.dataset.id=ann.id;
+    el.textContent=ann.text;
+    el.style.left=(ann.x*scale)+"px";
+    el.style.top=(ann.y*scale)+"px";
+    el.style.fontSize=(ann.fontSize*scale)+"px";
+    el.style.color=ann.color;
+    el.style.fontFamily=ann.fontCss||fontCss();
+    el.addEventListener("mousedown", startDrag);
+    el.addEventListener("click", e=>{e.stopPropagation(); selectAnnotation(ann.id);});
+    el.addEventListener("dblclick", e=>{
+      e.stopPropagation();
+      const next=prompt("Edit text", ann.text);
+      if(next!==null){ann.text=next;selectAnnotation(ann.id);renderAnnotations();renderElements();}
+    });
+    overlay.appendChild(el);
+  });
+}
+function startDrag(e){
+  e.preventDefault();
+  e.stopPropagation();
+  const id=e.currentTarget.dataset.id;
+  selectAnnotation(id);
+  const ann=annotations.find(a=>a.id===id);
+  const page=document.querySelector(`.page[data-page="${ann.page}"] .overlay`);
+  const rect=page.getBoundingClientRect();
+  drag={id,offsetX:e.clientX-rect.left-ann.x*scale,offsetY:e.clientY-rect.top-ann.y*scale,rect};
+  document.addEventListener("mousemove", onDrag);
+  document.addEventListener("mouseup", stopDrag);
+}
+function onDrag(e){
+  if(!drag) return;
+  const ann=annotations.find(a=>a.id===drag.id);
+  if(!ann) return;
+  ann.x=Math.max(0,(e.clientX-drag.rect.left-drag.offsetX)/scale);
+  ann.y=Math.max(0,(e.clientY-drag.rect.top-drag.offsetY)/scale);
+  renderAnnotations();
+}
+function stopDrag(){
+  drag=null;
+  document.removeEventListener("mousemove", onDrag);
+  document.removeEventListener("mouseup", stopDrag);
+  renderElements();
+}
+function selectAnnotation(id){
+  selectedId=id;
+  const ann=annotations.find(a=>a.id===id);
+  if(ann){
+    $("textValue").value=ann.text;
+    $("fontSize").value=ann.fontSize;
+    $("textColor").value=ann.color;
+    $("fontFamily").value=ann.fontFamily||"helv";
+    activeColor(ann.color);
+  }
+  renderAnnotations();
+  renderElements();
+}
+function deleteSelected(){
+  if(!selectedId) return;
+  annotations=annotations.filter(a=>a.id!==selectedId);
+  selectedId=null;
+  renderAnnotations();
+  renderElements();
+}
+function renderElements(){
+  const box=$("elements");
+  if(!annotations.length){
+    box.innerHTML='<div class="tip">No text placed yet.</div>';
+    return;
+  }
+  box.innerHTML=annotations.map((a,i)=>`<button class="element ${a.id===selectedId?'active':''}" data-id="${a.id}">${i+1}. Page ${a.page}: ${escapeHtml(a.text).slice(0,34)}</button>`).join("");
+  box.querySelectorAll(".element").forEach(btn=>btn.onclick=()=>selectAnnotation(btn.dataset.id));
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+$("saveBtn").onclick=async()=>{
+  try{
+    if(!currentFile) throw new Error("Upload a PDF first.");
+    if(!annotations.length) throw new Error("Place at least one text item before saving.");
+    setResult("Saving edited PDF...");
+    const fd=new FormData();
+    fd.append("file", currentFile);
+    fd.append("annotations", JSON.stringify(annotations.map(a=>({
+      page:a.page,
+      x:a.x,
+      y:a.y,
+      text:a.text,
+      fontSize:a.fontSize,
+      color:a.color,
+      fontFamily:a.fontFamily||"helv"
+    }))));
+    const res=await fetch(API_BASE+"/api/pdf-editor/save",{method:"POST",body:fd});
+    const raw=await res.text();
+    let data;
+    try{data=JSON.parse(raw)}catch(e){throw new Error(raw.slice(0,500)||"Backend returned non-JSON response.")}
+    if(!res.ok||!data.ok) throw new Error(data.detail||data.message||"Save failed");
+    const link=API_BASE+data.download_url;
+    setResult(`✅ ${data.message}\n\n<a class="btn primary" href="${link}" download>Download ${data.filename}</a>`,"success");
+    $("status").textContent="Edited PDF ready";
+  }catch(err){
+    setResult("❌ "+err.message+"\n\nRun backend with: python3 backend/main.py and open http://127.0.0.1:8000/edit-pdf","error");
+  }
+};
+</script>
+</body>
+</html>

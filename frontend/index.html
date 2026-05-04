@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PDF Flow — All Tools Working</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#ff4058;--red2:#ff6b7d;--bg:#06060a;--panel:#1b1b2a;--panel2:#222238;--border:rgba(255,255,255,.12);--border2:rgba(255,255,255,.22);--text:#f7f7ff;--muted:#bbb9d3;--green:#08d6a0;--shadow:0 28px 80px rgba(0,0,0,.45)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-3;background:radial-gradient(circle at 10% 10%,rgba(255,64,88,.22),transparent 30%),radial-gradient(circle at 90% 8%,rgba(139,92,246,.23),transparent 32%),radial-gradient(circle at 50% 95%,rgba(8,214,160,.16),transparent 35%),#06060a}
+body:after{content:"";position:fixed;inset:0;z-index:-2;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:54px 54px;pointer-events:none}
+#dots{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.dot{position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.42);box-shadow:0 0 15px rgba(255,255,255,.45);animation:rise linear infinite}@keyframes rise{0%{transform:translateY(110vh) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-10vh) translateX(var(--x));opacity:0}}
+nav{height:70px;position:sticky;top:0;z-index:30;background:rgba(6,6,10,.78);backdrop-filter:blur(22px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 1.4rem}.logo{display:flex;align-items:center;gap:.65rem;font:800 1.35rem Syne}.logo-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--red),var(--red2));display:grid;place-items:center;box-shadow:0 0 22px rgba(255,64,88,.35)}.logo span{color:var(--red)}
+.navlinks{display:flex;gap:1rem}.navlinks a{color:var(--muted);text-decoration:none;font-weight:800}.navlinks a:hover{color:#fff}
+section{padding:3.2rem 1.5rem;max-width:1280px;margin:0 auto}.hero{text-align:center;padding-top:3.4rem}.eyebrow{color:var(--red);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:900}.hero h1,.section-title{font:800 clamp(2.4rem,6vw,5rem)/.95 Syne;letter-spacing:-.05em;margin:.7rem 0}.hero p,.section-sub{color:var(--muted);font-size:1.05rem;line-height:1.6}
+.tools-grid{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:1.05rem;margin-top:1.6rem}.tool-card{min-height:184px;background:linear-gradient(180deg,rgba(30,30,46,.78),rgba(20,20,31,.92));border:1px solid var(--border);border-radius:24px;padding:1.15rem;cursor:pointer;transition:.22s;box-shadow:0 14px 34px rgba(0,0,0,.22)}.tool-card:hover,.tool-card.active{transform:translateY(-5px);border-color:var(--red);box-shadow:0 20px 45px rgba(0,0,0,.35),0 0 25px rgba(255,64,88,.12)}.tool-icon{width:54px;height:54px;border-radius:16px;background:rgba(255,64,88,.18);display:grid;place-items:center;font-size:1.5rem;margin-bottom:1rem}.tool-card h3{font-size:1.2rem;margin-bottom:.45rem}.tool-card p{color:var(--muted);line-height:1.45;font-size:.95rem}.mini{color:#ff9aa5;font-weight:900;margin-top:1rem;font-size:.9rem}
+.runner{max-width:1040px;margin:0 auto;background:linear-gradient(180deg,rgba(30,30,46,.72),rgba(15,15,24,.94));border:1px solid var(--border);border-radius:28px;padding:1.35rem;box-shadow:var(--shadow)}.drop{border:2px dashed rgba(255,255,255,.22);border-radius:24px;min-height:190px;display:grid;place-items:center;text-align:center;padding:1rem;cursor:pointer;transition:.2s}.drop.drag{border-color:var(--red);box-shadow:0 0 35px rgba(255,64,88,.13)}.folder{font-size:4rem;filter:drop-shadow(0 8px 22px rgba(255,255,255,.16))}.drop h3{margin:.5rem 0}.drop p{color:var(--muted)}#fileInput{display:none}.files{display:flex;flex-wrap:wrap;gap:.55rem;margin:1rem 0}.pill{border:1px solid var(--border2);background:rgba(255,255,255,.075);border-radius:999px;padding:.45rem .75rem;color:var(--muted);font-size:.9rem}
+.active-card{border:1px solid var(--border2);border-radius:22px;background:rgba(42,42,66,.55);padding:1.2rem;margin-top:1rem;position:relative}.active-card h2{font:800 2rem Syne;margin-bottom:.4rem}.active-card p{color:var(--muted)}.badge{position:absolute;top:1rem;right:1rem;border:1px solid rgba(255,64,88,.55);background:rgba(255,64,88,.14);color:#ffd4d9;border-radius:999px;padding:.35rem .7rem;font-size:.82rem}
+.params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin-top:1rem}.field label{display:block;font-weight:900;color:var(--muted);margin-bottom:.4rem;font-size:.88rem}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border2);background:rgba(0,0,0,.22);color:#fff;border-radius:14px;padding:.85rem .9rem;font:inherit}.field textarea{min-height:90px;resize:vertical}.hint{grid-column:1/-1;color:var(--muted);font-size:.9rem;line-height:1.5}
+.btnrow{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem}.btn{border:0;border-radius:999px;padding:.9rem 1.2rem;font-weight:900;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-2px)}.primary{background:linear-gradient(135deg,var(--red),#ff5368);color:#fff;box-shadow:0 0 24px rgba(255,64,88,.28)}.ghost{background:rgba(255,255,255,.06);border:1px solid var(--border2);color:#fff}.result{margin-top:1rem;border:1px solid var(--border);background:rgba(0,0,0,.25);border-radius:18px;padding:1rem;min-height:76px;color:var(--muted);white-space:pre-wrap;line-height:1.5}.result.success{border-color:rgba(8,214,160,.4);background:rgba(8,214,160,.06)}.result.error{border-color:rgba(255,64,88,.4);background:rgba(255,64,88,.07)}.progress{height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:1rem;display:none}.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--red),#8b5cf6,var(--green));transition:.25s}.processing .progress{display:block}
+.special{display:none;margin-top:1rem;border:1px solid var(--border);border-radius:20px;background:rgba(255,255,255,.035);padding:1rem}.special.active{display:block}.tabs{display:flex;gap:.6rem;margin-bottom:1rem}.tab{flex:1;border:1px solid var(--border2);background:rgba(255,255,255,.05);color:#fff;border-radius:14px;padding:.8rem;font-weight:900;cursor:pointer}.tab.active{background:rgba(255,64,88,.18);border-color:var(--red)}.checks{display:grid;gap:.35rem;color:var(--muted);font-size:.9rem;margin-top:.5rem}.checks .ok{color:var(--green)}
+footer{text-align:center;color:var(--muted);padding:2rem}
+@media(max-width:1050px){.tools-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:720px){.tools-grid{grid-template-columns:1fr}.params{grid-template-columns:1fr}.navlinks{display:none}.hero h1{font-size:2.6rem}}
+
+.authbox{display:flex;align-items:center;gap:.65rem;border:1px solid var(--border);background:rgba(255,255,255,.055);border-radius:999px;padding:.35rem .45rem .35rem .75rem;color:#fff;cursor:pointer}
+.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--red2));font-weight:900}
+.authname{font-weight:900;font-size:.9rem;color:#fff;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout{border:1px solid var(--border2);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:.45rem .7rem;font-weight:900;cursor:pointer}
+.logout:hover{border-color:var(--red)}
+
+</style>
+</head>
+<body>
+<div id="dots"></div>
+<nav><div class="logo"><div class="logo-icon">📄</div>PDF <span>Flow</span></div><div class="navlinks"><a href="#tools">Tools</a><a href="#runner">Runner</a><a href="#contact">Contact</a><a href="/profile">Profile</a></div><div class="authbox"><div class="avatar" id="avatar">U</div><div class="authname" id="authName">User</div><button class="logout" id="logoutBtn">Logout</button></div></nav>
+
+<section class="hero">
+  <div class="eyebrow">All tools working</div>
+  <h1>PDF Flow Tools</h1>
+  <p>Select a tool, upload the required file type, configure options, then run it through the Python backend.</p>
+</section>
+
+<section id="tools">
+  <div class="eyebrow">Tools</div>
+  <h2 class="section-title">Choose a PDF tool</h2>
+  <p class="section-sub">Every card below is connected to the backend. Some office conversions use LibreOffice when installed, with safe fallback conversion if it is not installed.</p>
+  <div class="tools-grid" id="toolGrid"></div>
+</section>
+
+<section id="runner">
+  <div class="eyebrow" style="text-align:center">Runner</div>
+  <h2 class="section-title" style="text-align:center">Selected Feature Runner</h2>
+  <p class="section-sub" style="text-align:center">Upload files here and run the selected tool.</p>
+  <div class="runner" id="runnerBox">
+    <label class="drop" id="drop">
+      <input id="fileInput" type="file" multiple>
+      <div>
+        <div class="folder">🗂️</div>
+        <h3>Drop files here or click to browse</h3>
+        <p id="acceptText">PDF, JPG, PNG, DOCX, PPTX, HTML supported</p>
+      </div>
+    </label>
+    <div class="files" id="files"><span class="pill">No files selected.</span></div>
+
+    <div class="active-card">
+      <span class="badge" id="fileMode">Single file</span>
+      <h2 id="activeName">Merge PDF</h2>
+      <p id="activeDesc">Combine multiple PDFs into one file.</p>
+      <div class="params" id="params"></div>
+      <div class="special" id="splitSpecial">
+        <div class="tabs"><button class="tab active" data-split-tab="range">Range</button><button class="tab" data-split-tab="extract">Extract pages</button></div>
+        <div id="splitRange">
+          <div class="field"><label>Split mode</label><select id="splitMode"><option value="split_each_page">Split every page into separate PDFs</option><option value="split_ranges">Split by custom ranges</option></select></div>
+          <div class="field" id="splitRangesWrap" style="display:none"><label>Page ranges</label><textarea id="splitRanges" placeholder="Example: 1-3;4-6"></textarea></div>
+          <label class="hint" id="mergeRangesWrap" style="display:none"><input type="checkbox" id="mergeRanges"> Merge selected ranges into one PDF instead of ZIP</label>
+        </div>
+        <div id="splitExtract" style="display:none">
+          <div class="field"><label>Pages to extract</label><textarea id="extractPages" placeholder="Example: 1,3,5-7"></textarea></div>
+        </div>
+      </div>
+      <div class="special" id="protectSpecial">
+        <div class="field"><label>Password</label><input type="password" id="protectPassword" placeholder="Type password"></div>
+        <div class="field"><label>Repeat password</label><input type="password" id="protectPassword2" placeholder="Repeat password"></div>
+        <div class="checks" id="passwordChecks"></div>
+      </div>
+    </div>
+
+    <div class="btnrow"><button class="btn primary" id="runBtn">Run Tool</button><button class="btn ghost" id="clearBtn">Clear Files</button></div>
+    <div class="progress"><div class="fill" id="fill"></div></div>
+    <div class="result" id="result">Ready. Upload files and run the selected tool.</div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="eyebrow" style="text-align:center">Contact</div>
+  <h2 class="section-title" style="text-align:center">Contact PDF Flow</h2>
+  <p class="section-sub" style="text-align:center">Send feedback, bug reports, or feature requests.</p>
+</section>
+<footer>PDF Flow © 2026. All rights reserved.</footer>
+
+<script>
+const API_BASE = location.protocol === 'file:' ? 'http://127.0.0.1:8000' : '';
+const tools = [
+ {n:'Merge PDF',k:'merge_pdf',d:'Combine multiple PDFs into one file.',m:'multi',i:'🔗'},
+ {n:'Split PDF',k:'split_pdf',d:'Split pages by range or extract selected pages.',m:'single',i:'✂️'},
+ {n:'Compress PDF',k:'compress_pdf',d:'Reduce PDF size.',m:'single',i:'📦',p:{compression_level:['Compression level','select',['low','medium','high']]}},
+ {n:'PDF to Word',k:'pdf_to_word',d:'Convert PDF text to DOCX.',m:'single',i:'📝'},
+ {n:'PDF to PowerPoint',k:'pdf_to_powerpoint',d:'Convert PDF text into PPTX slides.',m:'single',i:'🅿️'},
+ {n:'PDF to Excel',k:'pdf_to_excel',d:'Extract PDF text into Excel rows.',m:'single',i:'📊'},
+ {n:'Word to PDF',k:'word_to_pdf',d:'Convert DOCX to PDF.',m:'single',i:'📄'},
+ {n:'PowerPoint to PDF',k:'powerpoint_to_pdf',d:'Convert PPTX to PDF.',m:'single',i:'🎞️'},
+ {n:'Excel to PDF',k:'excel_to_pdf',d:'Convert spreadsheets to PDF.',m:'single',i:'🟩'},
+ {n:'Edit PDF',k:'edit_pdf',d:'Open visual editor and place text anywhere on the PDF.',m:'single',i:'✏️',visual:true},
+ {n:'PDF to JPG',k:'pdf_to_jpg',d:'Convert PDF pages to JPG ZIP.',m:'single',i:'🖼️'},
+ {n:'JPG to PDF',k:'jpg_to_pdf',d:'Convert images to one PDF.',m:'multi',i:'🔃'},
+ {n:'Sign PDF',k:'sign_pdf',d:'Open visual signer and place signature anywhere on the PDF.',m:'single',i:'✍️',visual:true},
+ {n:'Watermark',k:'watermark',d:'Open visual watermark editor and place watermark anywhere.',m:'single',i:'💧',visual:true},
+ {n:'Rotate PDF',k:'rotate_pdf',d:'Rotate all PDF pages.',m:'single',i:'🔄',p:{degrees:['Degrees','select',['90','180','270']]}},
+ {n:'HTML to PDF',k:'html_to_pdf',d:'Convert HTML file to PDF.',m:'single',i:'🌐'},
+ {n:'Unlock PDF',k:'unlock_pdf',d:'Remove password if known.',m:'single',i:'🔓',p:{password:['Current password','password','']}},
+ {n:'Protect PDF',k:'protect_pdf',d:'Encrypt your PDF with a password.',m:'single',i:'🔐'},
+ {n:'Organize PDF',k:'organize_pdf',d:'Reorder pages. Example: 3,1,2',m:'single',i:'🗂️',p:{order:['Page order','text','3,1,2']}},
+ {n:'Extract Pages',k:'extract_pages',d:'Extract selected pages.',m:'single',i:'📑',p:{extract_pages:['Pages to extract','text','2-5']}},
+ {n:'Remove Pages',k:'remove_pages',d:'Delete selected pages.',m:'single',i:'🗑️',p:{pages:['Pages to remove','text','1,3-5']}},
+ {n:'PDF to PDF/A',k:'pdf_to_pdfa',d:'Create a basic archival-style export.',m:'single',i:'🅰️'},
+ {n:'Repair PDF',k:'repair_pdf',d:'Rewrite PDF structure.',m:'single',i:'🔧'},
+ {n:'Page Numbers',k:'page_numbers',d:'Add page numbers to PDF.',m:'single',i:'🔢'},
+ {n:'OCR PDF',k:'ocr_pdf',d:'Extract/search text fallback.',m:'single',i:'🔍'},
+ {n:'Crop PDF',k:'crop_pdf',d:'Crop margins.',m:'single',i:'✂️',p:{crop_margin:['Crop margin points','number','36']}},
+ {n:'Redact PDF',k:'redact_pdf',d:'Black out matching text.',m:'single',i:'⬛',p:{redact_text:['Text to redact','text','secret']}},
+ {n:'Compare PDF',k:'compare_pdf',d:'Compare text differences between two PDFs.',m:'multi',i:'⇄'},
+ {n:'AI Summarizer',k:'ai_summarize',d:'Summarize using Kimi AI.',m:'single',i:'🤖'},
+ {n:'Translate PDF',k:'translate_pdf',d:'Translate using Kimi AI.',m:'single',i:'🌍',p:{target_language:['Target language','text','Telugu']}},
+ {n:'Scan to PDF',k:'scan_to_pdf',d:'Convert scanned images to one PDF.',m:'multi',i:'📷'},
+ {n:'PDF Forms',k:'pdf_forms',d:'Fill fields as text on PDF.',m:'single',i:'☑️',p:{form_fields:['Fields JSON','textarea','{"Name":"Raju","Date":"2026-05-04"}']}}
+];
+
+let active = tools[0];
+let selectedFiles = [];
+const $ = id => document.getElementById(id);
+
+for(let i=0;i<55;i++){const d=document.createElement('span');d.className='dot';d.style.left=Math.random()*100+'%';d.style.setProperty('--x',(Math.random()*160-80)+'px');d.style.animationDuration=(7+Math.random()*12)+'s';d.style.animationDelay=(-Math.random()*12)+'s';$('dots').appendChild(d)}
+
+function renderTools(){
+ $('toolGrid').innerHTML = tools.map((t,i)=>`<div class="tool-card ${t.k===active.k?'active':''}" data-k="${t.k}"><div class="tool-icon">${t.i}</div><h3>${t.n}</h3><p>${t.d}</p><div class="mini">Click to run →</div></div>`).join('');
+ document.querySelectorAll('.tool-card').forEach(card=>card.onclick=()=>selectTool(card.dataset.k));
+}
+function selectTool(k){
+ const requested = tools.find(t=>t.k===k);
+ if(requested && requested.k==='edit_pdf'){ window.location.href='/edit-pdf'; return; }
+ if(requested && requested.k==='sign_pdf'){ window.location.href='/sign-pdf'; return; }
+ if(requested && requested.k==='watermark'){ window.location.href='/watermark-pdf'; return; }
+ active = requested || active;
+ renderTools();
+ $('activeName').textContent=active.n;
+ $('activeDesc').textContent=active.d;
+ $('fileMode').textContent=active.m==='multi'?'Multiple files':'Single file';
+ renderParams();
+ $('splitSpecial').classList.toggle('active',active.k==='split_pdf');
+ $('protectSpecial').classList.toggle('active',active.k==='protect_pdf');
+ updatePasswordChecks();
+ $('runner').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderParams(){
+ const p=active.p||{};
+ $('params').innerHTML = Object.entries(p).map(([key,cfg])=>{
+   const [label,type,val]=cfg;
+   if(type==='select') return `<div class="field"><label>${label}</label><select data-param="${key}">${val.map(v=>`<option value="${v}">${v}</option>`).join('')}</select></div>`;
+   if(type==='textarea') return `<div class="field"><label>${label}</label><textarea data-param="${key}" placeholder="${val}"></textarea></div>`;
+   return `<div class="field"><label>${label}</label><input data-param="${key}" type="${type}" placeholder="${val}" value=""></div>`;
+ }).join('');
+}
+function updateFiles(){
+ $('files').innerHTML = selectedFiles.length ? selectedFiles.map(f=>`<span class="pill">📄 ${f.name} · ${Math.round(f.size/1024)} KB</span>`).join('') : '<span class="pill">No files selected.</span>';
+}
+$('fileInput').addEventListener('change',e=>{selectedFiles=[...e.target.files];updateFiles()});
+$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('drag')});
+$('drop').addEventListener('dragleave',()=>$('drop').classList.remove('drag'));
+$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('drag');selectedFiles=[...e.dataTransfer.files];updateFiles()});
+$('clearBtn').onclick=()=>{selectedFiles=[];$('fileInput').value='';updateFiles();$('result').textContent='Files cleared.'};
+
+document.querySelectorAll('[data-split-tab]').forEach(btn=>btn.onclick=()=>{
+ document.querySelectorAll('[data-split-tab]').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+ const isExtract=btn.dataset.splitTab==='extract';
+ $('splitRange').style.display=isExtract?'none':'block';
+ $('splitExtract').style.display=isExtract?'block':'none';
+});
+$('splitMode').onchange=()=>{
+ const custom=$('splitMode').value==='split_ranges';
+ $('splitRangesWrap').style.display=custom?'block':'none';
+ $('mergeRangesWrap').style.display=custom?'block':'none';
+};
+
+function updatePasswordChecks(){
+ const pwd=$('protectPassword').value||'', pwd2=$('protectPassword2').value||'';
+ const items=[
+  [/[a-z]/.test(pwd)&&/[A-Z]/.test(pwd),'Lowercase & uppercase'],
+  [/[0-9]/.test(pwd),'Number 0-9'],
+  [/[!@#$%^&*(),.?":{}|<>_\-+=~`[\]\\;/]/.test(pwd),'Special character'],
+  [pwd.length>=8,'At least 8 characters'],
+  [pwd && pwd===pwd2,'Passwords match']
+ ];
+ $('passwordChecks').innerHTML=items.map(([ok,txt])=>`<div class="${ok?'ok':''}">${ok?'✓':'○'} ${txt}</div>`).join('');
+}
+$('protectPassword').oninput=updatePasswordChecks;$('protectPassword2').oninput=updatePasswordChecks;
+
+function collectParams(){
+ const obj={};
+ document.querySelectorAll('[data-param]').forEach(el=>obj[el.dataset.param]=el.value);
+ if(active.k==='split_pdf'){
+   const extract=document.querySelector('[data-split-tab="extract"]').classList.contains('active');
+   if(extract){obj.split_mode='extract_pages';obj.extract_pages=$('extractPages').value.trim();}
+   else{obj.split_mode=$('splitMode').value;obj.split_ranges=$('splitRanges').value.trim();obj.merge_ranges=$('mergeRanges').checked;}
+ }
+ if(active.k==='protect_pdf'){
+   const p1=$('protectPassword').value,p2=$('protectPassword2').value;
+   if(!p1) throw new Error('Enter a password.');
+   if(p1!==p2) throw new Error('Passwords do not match.');
+   if(p1.length<8) throw new Error('Password must be at least 8 characters.');
+   obj.password=p1;
+ }
+ return obj;
+}
+function setResult(msg,type=''){const r=$('result');r.className='result '+type;r.innerHTML=msg}
+function processing(on){$('runnerBox').classList.toggle('processing',on);$('runBtn').disabled=on;if(on){$('fill').style.width='20%';setTimeout(()=>$('fill').style.width='70%',250)}else{$('fill').style.width='100%';setTimeout(()=>$('fill').style.width='0%',700)}}
+
+$('runBtn').onclick=async()=>{
+ try{
+   if(!selectedFiles.length) throw new Error('Upload file(s) first.');
+   if(active.m==='single' && selectedFiles.length>1) throw new Error(active.n+' needs one file. Clear and upload only one file.');
+   const params=collectParams();
+   const fd=new FormData();
+   fd.append('tool',active.k);
+   fd.append('params',JSON.stringify(params));
+   selectedFiles.forEach(f=>fd.append('files',f));
+   processing(true); setResult('Running '+active.n+'...');
+   const res=await fetch(API_BASE+'/api/process',{method:'POST',body:fd});
+   const data=await res.json();
+   if(!res.ok||!data.ok) throw new Error(data.detail||data.message||'Tool failed');
+   const link=API_BASE+data.download_url;
+   setResult(`✅ ${data.message}\n\n<a class="btn primary" href="${link}" download>Download ${data.filename}</a>`,'success');
+ }catch(e){setResult('❌ '+e.message,'error')}
+ finally{processing(false)}
+};
+
+renderTools();renderParams();updateFiles();
+
+async function loadAuthProfile(){
+  try{
+    const res = await fetch('/api/auth/me');
+    if(res.status === 401){ location.href='/login'; return; }
+    const data = await res.json();
+    const user = data.user || {};
+    const name = user.name || user.email || 'User';
+    if(document.getElementById('authName')) document.getElementById('authName').textContent = name;
+    if(document.getElementById('avatar')) document.getElementById('avatar').textContent = name.trim()[0]?.toUpperCase() || 'U';
+  }catch(e){}
+}
+if(document.getElementById('logoutBtn')){
+  document.getElementById('logoutBtn').onclick = async () => {
+    await fetch('/api/auth/logout', {method:'POST'});
+    location.href = '/login';
+  };
+}
+loadAuthProfile();
+
+
+function authboxClickProfile(){
+  const authBox = document.querySelector('.authbox');
+  if(authBox){
+    authBox.addEventListener('click', (e) => {
+      if(e.target && e.target.id === 'logoutBtn') return;
+      location.href = '/profile';
+    });
+  }
+}
+authboxClickProfile();
+
+</script>
+</body>
+</html>
